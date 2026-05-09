@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Spider-Bot: Homework Mission</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ws: {
+                            bg: '#050508',        
+                            panel: 'rgba(15, 10, 15, 0.95)', 
+                            spiderRed: '#e11d48',
+                            spiderBlue: '#3b82f6',
+                            symbiote: '#111111',
+                            green: '#22c55e',
+                            red: '#ef4444'
+                        }
+                    },
+                    fontFamily: {
+                        hud: ['Orbitron', 'sans-serif'],
+                        base: ['Rajdhani', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050508;
+            color: #e2e8f0;
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            /* Mobile App Wrapper Background */
+            background-image: 
+                radial-gradient(circle at top, rgba(225, 29, 72, 0.1) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 20L20 40L0 20L20 0ZM20 2L38 20L20 38L2 20L20 2Z' fill='%23e11d48' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile Container Simulation */
+        #mobile-container {
+            width: 100%;
+            max-width: 400px; /* Forces mobile width on desktop */
+            height: 100vh;
+            max-height: 850px;
+            background-color: #050508;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(225, 29, 72, 0.2);
+            border-left: 1px solid rgba(225, 29, 72, 0.2);
+            border-right: 1px solid rgba(225, 29, 72, 0.2);
+        }
+
+        @media (max-width: 400px) {
+            #mobile-container { border: none; box-shadow: none; height: 100vh; max-height: none; }
+        }
+
+        .font-hud { font-family: 'Orbitron', sans-serif; }
+
+        .btn-option {
+            background: rgba(59, 130, 246, 0.05);
+            border: 2px solid #3b82f6;
+            color: #e2e8f0;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 1rem;
+            border-radius: 4px;
+            width: 100%;
+            text-align: left;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+        .btn-option:active { transform: scale(0.98); }
+        .btn-option.correct { background: rgba(34, 197, 94, 0.2); border-color: #22c55e; color: #22c55e; }
+        .btn-option.wrong { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #ef4444; }
+        .btn-option.disabled { pointer-events: none; opacity: 0.6; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Praise Pop-up */
+        .praise-toast {
+            position: absolute; top: 20%; left: 50%; transform: translate(-50%, 0);
+            background: #e11d48; color: #fff; font-family: 'Orbitron', sans-serif; font-weight: 900;
+            padding: 0.5rem 1rem; border-radius: 4px; font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(225, 29, 72, 0.8);
+            opacity: 0; pointer-events: none; z-index: 100;
+        }
+        .toast-anim { animation: toastUp 1.5s ease-out forwards; }
+        @keyframes toastUp {
+            0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, 0) scale(1.1); opacity: 1; }
+            80% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mobile-container">
+        
+        <!-- HEADER -->
+        <header class="bg-black/90 border-b-2 border-ws-spiderRed p-4 flex justify-between items-center z-10 shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl drop-shadow-[0_0_8px_#e11d48]">🎒</span>
+                <div class="flex flex-col">
+                    <span class="text-[9px] text-ws-spiderRed font-hud font-black tracking-widest uppercase">Spider-Bot</span>
+                    <span class="text-white font-hud text-sm font-black tracking-widest uppercase">Daily Mission</span>
+                </div>
+            </div>
+            <span class="text-ws-spiderBlue font-hud font-black text-xs border border-ws-spiderBlue px-2 py-1 rounded">A1</span>
+        </header>
+
+        <!-- START SCREEN -->
+        <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-6 text-center z-10">
+            <img src="https://image.api.playstation.com/vulcan/ap/rnd/202306/1219/1c7b75d8ed9271516546560d219ad0b22ee0a263b4537bd8.png" alt="Spider-Man 2" class="w-full rounded-lg border-2 border-ws-spiderRed mb-6 shadow-[0_0_20px_rgba(225,29,72,0.4)]">
+            <h1 class="text-3xl font-hud font-black text-white uppercase tracking-widest mb-2 drop-shadow-[0_0_10px_#e11d48]">Suit Up!</h1>
+            <p class="text-gray-400 font-bold text-lg mb-8">Complete 15 challenges using Verb TO BE and Modal CAN.</p>
+            <button onclick="startQuiz()" class="w-full bg-ws-spiderRed text-white font-hud font-black text-xl py-4 rounded uppercase tracking-widest shadow-[0_0_15px_#e11d48] hover:bg-white hover:text-ws-spiderRed transition-colors">Start Mission</button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="hidden flex-1 flex flex-col p-6 z-10 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <span class="font-hud text-xs text-gray-500 uppercase tracking-widest">Question <span id="q-num" class="text-ws-spiderBlue text-sm">1</span>/15</span>
+                <span class="font-hud text-xs text-gray-500 uppercase tracking-widest">Score: <span id="score-text" class="text-ws-green text-sm">0</span></span>
+            </div>
+
+            <div id="question-container" class="flex-1 flex flex-col fade-in">
+                <p id="q-text" class="text-2xl font-black text-white mb-8 leading-relaxed font-base border-l-4 border-ws-spiderRed pl-4 bg-white/5 py-3"></p>
+                
+                <div id="options-container" class="flex flex-col">
+                    <!-- Options injected via JS -->
+                </div>
+            </div>
+
+            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full mt-6 bg-ws-spiderBlue text-white font-hud font-black text-lg py-3 rounded uppercase tracking-widest shadow-[0_0_15px_#3b82f6]">Next Phase ▸</button>
+        </div>
+
+        <!-- END SCREEN -->
+        <div id="end-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center z-10">
+            <span class="text-7xl mb-4 drop-shadow-[0_0_20px_#22c55e]">🏆</span>
+            <h1 class="text-3xl font-hud font-black text-white uppercase tracking-widest mb-2 text-ws-green">Mission Cleared</h1>
+            <p class="text-gray-300 font-bold text-xl mb-6">Your Final Score:</p>
+            <div class="text-6xl font-hud font-black text-white mb-8 border-4 border-ws-green p-6 rounded-lg shadow-[0_0_30px_rgba(34,197,94,0.3)]">
+                <span id="final-score">0</span><span class="text-3xl text-gray-500">/15</span>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-transparent border-2 border-gray-600 text-gray-400 font-hud font-black text-lg py-3 rounded uppercase tracking-widest hover:border-white hover:text-white transition-colors">Replay Mission</button>
+        </div>
+
+        <!-- PRAISE TOAST -->
+        <div id="praise-toast" class="praise-toast">THWIP!</div>
+
+        <!-- BOTTOM PROGRESS BAR -->
+        <div class="h-1.5 w-full bg-gray-900 shrink-0">
+            <div id="progress-bar" class="h-full bg-ws-spiderRed w-0 transition-all duration-300 shadow-[0_0_10px_#e11d48]"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            { q: "I ___ Spider-Man.", options: ["am", "is", "are"], answer: 0 },
+            { q: "Peter and Miles ___ friends.", options: ["is", "are", "am"], answer: 1 },
+            { q: "The monster ___ big and black.", options: ["are", "am", "is"], answer: 2 },
+            { q: "I ___ fight the villain!", options: ["can", "am", "are"], answer: 0 },
+            { q: "Miles ___ jump very high.", options: ["is", "can", "are"], answer: 1 },
+            { q: "___ you Peter Parker?", options: ["Is", "Am", "Are"], answer: 2 },
+            { q: "Venom ___ a hero.", options: ["isn't", "aren't", "am not"], answer: 0 },
+            { q: "We ___ save the city together!", options: ["are", "can", "is"], answer: 1 },
+            { q: "My suit ___ red and blue.", options: ["is", "are", "am"], answer: 0 },
+            { q: "I ___ fly, but I can jump.", options: ["can't", "isn't", "aren't"], answer: 0 },
+            { q: "Where ___ the monster?", options: ["are", "am", "is"], answer: 2 },
+            { q: "They ___ in New York City.", options: ["are", "can", "is"], answer: 0 },
+            { q: "___ we fight him?", options: ["Can", "Are", "Is"], answer: 0 },
+            { q: "This ___ crazy!", options: ["are", "can", "is"], answer: 2 },
+            { q: "The symbiote ___ dangerous.", options: ["is", "are", "am"], answer: 0 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        const praises = ["THWIP!", "AWESOME!", "PERFECT!", "HEROIC!"];
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.add('flex');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const qData = questions[currentQ];
+            document.getElementById('q-num').innerText = currentQ + 1;
+            document.getElementById('q-text').innerHTML = `"${qData.q}"`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerHTML = `<span class="text-gray-500 mr-2">></span> ${opt}`;
+                btn.onclick = () => checkAnswer(btn, index);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            // Trigger animation
+            const qContainer = document.getElementById('question-container');
+            qContainer.classList.remove('fade-in');
+            void qContainer.offsetWidth;
+            qContainer.classList.add('fade-in');
+
+            updateProgress();
+        }
+
+        function checkAnswer(btn, selectedIndex) {
+            const qData = questions[currentQ];
+            const allBtns = document.querySelectorAll('.btn-option');
+            
+            allBtns.forEach(b => b.classList.add('disabled'));
+
+            if (selectedIndex === qData.answer) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('score-text').innerText = score;
+                showPraise();
+            } else {
+                btn.classList.add('wrong');
+                allBtns[qData.answer].classList.add('correct'); // Show correct answer
+            }
+
+            // Fill in the blank visually
+            const blankedText = qData.q.replace('___', `<span class="${selectedIndex === qData.answer ? 'text-ws-green' : 'text-ws-red'} underline underline-offset-4">${qData.options[qData.answer]}</span>`);
+            document.getElementById('q-text').innerHTML = `"${blankedText}"`;
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('flex');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('end-screen').classList.add('flex');
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('progress-bar').style.width = '100%';
+        }
+
+        function updateProgress() {
+            const progress = (currentQ / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function showPraise() {
+            const toast = document.getElementById('praise-toast');
+            toast.innerText = praises[Math.floor(Math.random() * praises.length)];
+            toast.classList.remove('toast-anim');
+            void toast.offsetWidth;
+            toast.classList.add('toast-anim');
+        }
+    </script>
+</body>
+</html>
